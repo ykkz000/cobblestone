@@ -18,6 +18,8 @@
 
 package ykkz000.cobblestone.api.event;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -26,11 +28,11 @@ import net.minecraft.server.network.ServerPlayerEntity;
  * Contains events that are triggered on the server player every tick.
  *
  * @author ykkz000
+ * @deprecated Use {@link EntityTickEvents} instead.
  */
+@Deprecated
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ServerPlayerTickEvents {
-    private ServerPlayerTickEvents() {
-    }
-
     /**
      * Called at the start of the server player tick.
      */

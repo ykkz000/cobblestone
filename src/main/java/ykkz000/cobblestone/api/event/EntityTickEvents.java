@@ -18,6 +18,8 @@
 
 package ykkz000.cobblestone.api.event;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.entity.Entity;
@@ -27,10 +29,8 @@ import net.minecraft.entity.Entity;
  *
  * @author ykkz000
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class EntityTickEvents {
-    private EntityTickEvents() {
-    }
-
     /**
      * Called at the start of the entity tick.
      */
