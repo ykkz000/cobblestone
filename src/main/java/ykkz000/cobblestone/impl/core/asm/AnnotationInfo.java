@@ -48,7 +48,7 @@ public record AnnotationInfo(Class<?> annotationClass, Map<String, Object> annot
     @SneakyThrows
     public Object get(String key) {
         if (!this.annotationValues.containsKey(key)) {
-            AnnotationPropertyIdentifier identifier = new AnnotationPropertyIdentifier(this.annotationClass, key);
+            AnnotationPropertyIdentifier identifier = AnnotationPropertyIdentifier.of(this.annotationClass, key);
             if (!ANNOTATION_DEFAULT_VALUE.containsKey(identifier))
             {
                 Method method = this.annotationClass.getDeclaredMethod(key);
@@ -129,7 +129,7 @@ public record AnnotationInfo(Class<?> annotationClass, Map<String, Object> annot
     }
 
     record AnnotationPropertyIdentifier(Class<?> annotationClass, String propertyName) {
-        AnnotationPropertyIdentifier of(Class<?> annotationClass, String propertyName) {
+        static AnnotationPropertyIdentifier of(Class<?> annotationClass, String propertyName) {
             return new AnnotationPropertyIdentifier(annotationClass, propertyName);
         }
 

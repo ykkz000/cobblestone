@@ -19,7 +19,6 @@
 package ykkz000.cobblestone.impl.core;
 
 import lombok.AllArgsConstructor;
-import org.objectweb.asm.tree.ClassNode;
 import ykkz000.cobblestone.impl.core.asm.ASMHelper;
 import ykkz000.cobblestone.impl.core.asm.ClassInfo;
 
