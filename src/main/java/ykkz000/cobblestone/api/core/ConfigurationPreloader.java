@@ -18,6 +18,7 @@
 
 package ykkz000.cobblestone.api.core;
 
+import lombok.SneakyThrows;
 import ykkz000.cobblestone.api.core.annotation.Configuration;
 import ykkz000.cobblestone.impl.core.ConfigurationFactory;
 
@@ -33,8 +34,9 @@ import ykkz000.cobblestone.impl.core.ConfigurationFactory;
  *
  * @author ykkz000
  * @see Configuration
+ * @since 1.0
  */
-public final class ConfigurationPreloader {
+public class ConfigurationPreloader {
     private static final ConfigurationFactory configurationFactory = new ConfigurationFactory();
     private static final StackWalker stackWalker = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
 
@@ -43,11 +45,12 @@ public final class ConfigurationPreloader {
      *
      * @apiNote This method must be called in a class annotated with {@link Configuration}.
      */
+    @SneakyThrows
     public static void preLoadConfiguration() {
         Class<?> callerClass = stackWalker.getCallerClass();
         if (!callerClass.isAnnotationPresent(Configuration.class)) {
             throw new IllegalArgumentException("The caller class must be annotated with @Configuration");
         }
-        configurationFactory.process(stackWalker.getCallerClass().getName());
+        configurationFactory.process(stackWalker.getCallerClass());
     }
 }

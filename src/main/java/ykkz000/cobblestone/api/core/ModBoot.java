@@ -18,16 +18,16 @@
 
 package ykkz000.cobblestone.api.core;
 
+import com.mojang.logging.LogUtils;
 import lombok.SneakyThrows;
 import net.fabricmc.api.*;
-import ykkz000.cobblestone.api.core.annotation.AutoBootstrap;
-import ykkz000.cobblestone.api.core.annotation.Configuration;
-import ykkz000.cobblestone.impl.core.ASMHelper;
-import ykkz000.cobblestone.impl.core.ClassScanner;
-import ykkz000.cobblestone.impl.core.ConfigurationFactory;
+import org.slf4j.Logger;
+import ykkz000.cobblestone.api.core.annotation.*;
+import ykkz000.cobblestone.impl.core.*;
+import ykkz000.cobblestone.impl.core.asm.ASMHelper;
 
 /**
- * The bootstrap class for mods. You may only need to add this code to your mod's main class on every side:
+ * The start point of the mod. You may only need to add this code to your mod's main class on every side:
  * <code>
  * <pre>
  *     public void onInitialize() {
@@ -45,17 +45,22 @@ import ykkz000.cobblestone.impl.core.ConfigurationFactory;
  * </code>
  *
  * @author ykkz000
+ * @since 1.0
  */
 public class ModBoot {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private final ModContext context;
     private final ClassScanner classScanner;
     private final ConfigurationFactory configurationFactory;
-    private final Class<?> mainClass;
+    private final ListenerFactory listenerFactory;
+
     private final EnvType envType;
 
     public ModBoot(Class<?> mainClass) {
-        this.classScanner = new ClassScanner();
+        this.context = new ModContext(mainClass);
+        this.classScanner = new ClassScanner(new ASMHelper(this.context));
         this.configurationFactory = new ConfigurationFactory();
-        this.mainClass = mainClass;
+        this.listenerFactory = new ListenerFactory(this.context);
         if (ModInitializer.class.isAssignableFrom(mainClass)) {
             this.envType = null;
         } else if (ClientModInitializer.class.isAssignableFrom(mainClass)) {
@@ -72,13 +77,28 @@ public class ModBoot {
      */
     @SneakyThrows
     public void start() {
-        classScanner.scan(this.mainClass.getPackage().getName(), this.mainClass, Configuration.class,
-                null, configurationFactory::process);
-        classScanner.scan(this.mainClass.getPackage().getName(), this.mainClass, AutoBootstrap.class,
-                classNode -> switch (this.envType) {
-                    case null -> !ASMHelper.checkAnnotation(classNode, Environment.class);
-                    case CLIENT, SERVER ->
-                            ASMHelper.checkAnnotationValue(classNode, Environment.class, "value", this.envType.name());
-                }, Class::forName);
+        classScanner.scan(context.mainClass.getPackage().getName(), context.mainClass,
+                classInfo -> {
+                    if (classInfo.getAnnotation(Autoload.class, false).isEmpty()) {
+                        return false;
+                    }
+                    return switch (envType) {
+                        case null -> classInfo.getAnnotation(Environment.class, false).isEmpty();
+                        case CLIENT, SERVER ->
+                                classInfo.getAnnotation(Environment.class, false).map(annotationInfo -> envType.equals(annotationInfo.get("value"))).orElse(false);
+                    };
+                }, classInfo -> {
+                    LOGGER.info("Scanned class: {}", classInfo.className());
+                    classInfo.getAnnotation(Autoload.class, false).ifPresent(annotationInfo -> context.loadInfos.add(new LoadInfo((Integer) annotationInfo.get("priority"), classInfo)));
+                });
+        for (LoadInfo loadInfo : context.loadInfos) {
+            Class<?> clazz = Class.forName(loadInfo.classInfo().className());
+            if (loadInfo.classInfo().getAnnotation(Configuration.class, false).isPresent()) {
+                configurationFactory.process(clazz);
+            }
+            if (loadInfo.classInfo().getAnnotation(Listener.class, false).isPresent()) {
+                listenerFactory.process(clazz);
+            }
+        }
     }
 }

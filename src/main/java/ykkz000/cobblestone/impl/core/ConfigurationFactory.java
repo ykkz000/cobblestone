@@ -19,16 +19,16 @@
 package ykkz000.cobblestone.impl.core;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.SneakyThrows;
 import ykkz000.cobblestone.api.core.annotation.Configuration;
 import ykkz000.cobblestone.api.core.annotation.ConfigurationInstance;
 
 import java.io.FileNotFoundException;
-import java.io.InputStream;
+import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Configuration factory.
@@ -44,16 +44,17 @@ public class ConfigurationFactory {
 
     /**
      * Process a configuration class.
-     * @param className Class name
+     *
+     * @param clazz The configuration class
      */
-    @SneakyThrows
-    public void process(String className) {
-        Class<?> clazz = Class.forName(className);
+    public void process(Class<?> clazz) throws IllegalAccessException, IOException {
         List<Field> fields = Arrays.stream(clazz.getDeclaredFields())
                 .filter(field -> field.isAnnotationPresent(ConfigurationInstance.class))
                 .toList();
-        if (fields.size() != 1) {
-            throw new IllegalArgumentException("The class " + clazz.getName() + " has " + fields.size() + " fields with @ConfigurationInstance");
+        if (fields.isEmpty()) {
+            throw new IllegalArgumentException("The class " + clazz.getName() + " has no fields with @ConfigurationInstance");
+        } else if (fields.size() > 1) {
+            throw new IllegalArgumentException("The class " + clazz.getName() + " has multiple fields with @ConfigurationInstance");
         }
         Field field = fields.getFirst();
         if (!Modifier.isStatic(field.getModifiers())) {
@@ -64,12 +65,13 @@ public class ConfigurationFactory {
             return; // Ignore if the field is already filled.
         }
         List<String> paths = Arrays.stream(clazz.getAnnotation(Configuration.class).path()).toList();
-        InputStream inputStream = paths.stream()
-                .filter(path -> FileHelper.checkPath(clazz, path))
-                .findFirst()
-                .map(path -> FileHelper.getInputStreamFromPath(clazz, path))
-                .orElseThrow(() -> new FileNotFoundException("Cannot find the configuration file for " + clazz.getName()));
-        Object instance = this.objectMapper.readValue(inputStream, clazz);
+        Optional<String> finalPath = paths.stream()
+                .filter(path -> FileUtils.checkPath(clazz, path))
+                .findFirst();
+        if (finalPath.isEmpty()) {
+            throw new FileNotFoundException("Cannot find the configuration file for " + clazz.getName());
+        }
+        Object instance = this.objectMapper.readValue(FileUtils.getInputStreamFromPath(clazz, finalPath.get()), clazz);
         field.set(null, instance);
     }
 }

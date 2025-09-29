@@ -25,6 +25,7 @@ import java.lang.annotation.*;
  *
  * @author ykkz000
  * @apiNote This annotation can only be used on only one field in a class. And the field must be static. Please don't fill the field manually.
+ * @since 1.0
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.FIELD)

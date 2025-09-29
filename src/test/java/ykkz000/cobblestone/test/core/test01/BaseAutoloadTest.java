@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package ykkz000.cobblestone.test.core;
+package ykkz000.cobblestone.test.core.test01;
 
 import net.fabricmc.api.*;
 import net.minecraft.SharedConstants;
@@ -28,11 +28,11 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ykkz000.cobblestone.api.core.ModBoot;
-import ykkz000.cobblestone.api.core.annotation.AutoBootstrap;
+import ykkz000.cobblestone.api.core.annotation.Autoload;
 import ykkz000.cobblestone.api.core.annotation.Configuration;
 import ykkz000.cobblestone.api.core.annotation.ConfigurationInstance;
 
-public class ModBootTest {
+public class BaseAutoloadTest {
     private static int commonSideCount = 0;
     private static int clientSideCount = 0;
     private static int dedicatedServerSideCount = 0;
@@ -64,21 +64,21 @@ public class ModBootTest {
         }
     }
 
-    @AutoBootstrap
+    @Autoload
     private static class CommonSideCommonClass {
         static {
             commonSideCount += ConfigurationClass.INSTANCE.a.b;
         }
     }
 
-    @AutoBootstrap
+    @Autoload
     private static class CommonSideRegistryClass {
         static {
             Registry.register(Registries.ITEM, Identifier.of("cobblestone_api_test:test_item"), new Item(new Item.Settings()));
         }
     }
 
-    @AutoBootstrap
+    @Autoload
     @Environment(EnvType.CLIENT)
     private static class ClientSideCommonClass {
         static {
@@ -86,7 +86,7 @@ public class ModBootTest {
         }
     }
 
-    @AutoBootstrap
+    @Autoload
     @Environment(EnvType.CLIENT)
     private static class DedicatedServerSideCommonClass {
         static {

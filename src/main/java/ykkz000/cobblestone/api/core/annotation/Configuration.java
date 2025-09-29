@@ -24,15 +24,18 @@ import ykkz000.cobblestone.api.core.ModBoot;
 import java.lang.annotation.*;
 
 /**
- * Annotation for classes that should be automatically loaded as configuration.
+ * Annotation for classes that should be automatically loaded as configuration. The priority is -1.
  *
  * @author ykkz000
  * @apiNote No need to specify the side.
  * @apiNote The time to load the class is when the {@link ModBoot#start()}. If you want to load the configuration earlier, you can use this annotation and call the method in the class{@link ConfigurationPreloader}.
+ * @since 1.0
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 @Documented
+@Componentizable
+@Autoload(priority = -1)
 public @interface Configuration {
     /**
      * The paths of the configuration file. Must be json.

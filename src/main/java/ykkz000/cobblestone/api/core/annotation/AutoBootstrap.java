@@ -22,16 +22,22 @@ import ykkz000.cobblestone.api.core.ModBoot;
 
 import java.lang.annotation.*;
 
+//Todo: Deprecated
+
 /**
- * Annotation for classes that should be automatically bootstrapped.
- * <p>You may use this annotation on those classes that define Items, Blocks, Entities, etc.</p>
+ * Annotation for classes that should be automatically loaded.
+ * <p>You may use this annotation on those classes that you want to automatically execute the static initializing code.</p>
  *
  * @author ykkz000
- * @apiNote You can use this annotation on any side. And if your class only be used on one side, you can use {@link net.fabricmc.api.Environment} to specify the side.
- * @apiNote The time to load the class is when the {@link ModBoot#start()}.
+ * @apiNote You can use this annotation on any side. And if your class only be used on one side, you can use {@link net.fabricmc.api.Environment} to specify the side.{@link ModBoot#start()} will load the classes that annotated with this annotation.
+ * @since 1.0
+ * @deprecated Use {@link Autoload} instead. This name is not so good.
  */
-@Retention(RetentionPolicy.CLASS)
+@Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 @Documented
+@Componentizable
+@Autoload
+@Deprecated
 public @interface AutoBootstrap {
 }

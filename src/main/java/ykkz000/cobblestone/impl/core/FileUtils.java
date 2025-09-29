@@ -18,19 +18,17 @@
 
 package ykkz000.cobblestone.impl.core;
 
-import lombok.SneakyThrows;
-
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
 
 /**
- * File helper.
+ * Utils for file.
  *
  * @author ykkz000
  */
-public final class FileHelper {
+public final class FileUtils {
     private static final String CLASSPATH_PREFIX = "classpath:";
 
     /**
@@ -56,8 +54,7 @@ public final class FileHelper {
      * @param path  Path
      * @return The input stream
      */
-    @SneakyThrows
-    public static InputStream getInputStreamFromPath(Class<?> clazz, String path) {
+    public static InputStream getInputStreamFromPath(Class<?> clazz, String path) throws FileNotFoundException {
         if (!checkPath(clazz, path)) {
             throw new FileNotFoundException("The path " + path + " is invalid");
         }

@@ -9,7 +9,9 @@ Cobblestone API is a foundational toolkit designed specifically for Minecraft mo
 
 ## Modules
 ### Core Module
-Core module supports you to automatically bootstrap some class so that you not need to load them manually. At the same time, JSON data can be automatically loaded and automatically bound to Java classes.
+- Automatically load some class so that you not need to load them manually. 
+- Automatically load JSON data and bind them to Java classes.
+- Automatically register event listeners.
 ### Data Module
 Delivers data persistence capabilities:
 - **Entity Data Extension**: Custom data binding through injection into `LivingEntity` class.
