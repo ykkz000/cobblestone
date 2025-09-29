@@ -33,6 +33,7 @@ import java.util.Map;
  * @author ykkz000
  */
 public record AnnotationInfo(Class<?> annotationClass, Map<String, Object> annotationValues) {
+    private static final Map<AnnotationPropertyIdentifier, Object> ANNOTATION_DEFAULT_VALUE = new HashMap<>();
     public AnnotationInfo(@NonNull Class<?> annotationClass, Map<String, Object> annotationValues) {
         this.annotationClass = annotationClass;
         this.annotationValues = Map.copyOf(annotationValues);
@@ -47,9 +48,28 @@ public record AnnotationInfo(Class<?> annotationClass, Map<String, Object> annot
     @SneakyThrows
     public Object get(String key) {
         if (!this.annotationValues.containsKey(key)) {
-            Method method = this.annotationClass.getDeclaredMethod(key);
-            // Todo: Transform the default value
-            return method.getDefaultValue();
+            AnnotationPropertyIdentifier identifier = new AnnotationPropertyIdentifier(this.annotationClass, key);
+            if (!ANNOTATION_DEFAULT_VALUE.containsKey(identifier))
+            {
+                Method method = this.annotationClass.getDeclaredMethod(key);
+                Object defaultValue = method.getDefaultValue();
+                Object processedValue = switch (defaultValue) {
+                    case byte[] bytes -> ArrayListUtils.asArrayList(bytes);
+                    case boolean[] booleans -> ArrayListUtils.asArrayList(booleans);
+                    case short[] shorts -> ArrayListUtils.asArrayList(shorts);
+                    case char[] chars -> ArrayListUtils.asArrayList(chars);
+                    case int[] ints -> ArrayListUtils.asArrayList(ints);
+                    case long[] longs -> ArrayListUtils.asArrayList(longs);
+                    case float[] floats -> ArrayListUtils.asArrayList(floats);
+                    case double[] doubles -> ArrayListUtils.asArrayList(doubles);
+                    default -> {
+                        // Todo: Transform value (Array to List and Annotation to AnnotationInfo)
+                        yield defaultValue; // Otherwise, return the default value.
+                    }
+                };
+                ANNOTATION_DEFAULT_VALUE.put(identifier, processedValue);
+            }
+            return ANNOTATION_DEFAULT_VALUE.get(identifier);
         }
         return this.annotationValues.get(key);
     }
@@ -105,6 +125,20 @@ public record AnnotationInfo(Class<?> annotationClass, Map<String, Object> annot
          */
         public AnnotationInfo build() {
             return new AnnotationInfo(this.annotationClass, this.annotationValues);
+        }
+    }
+
+    record AnnotationPropertyIdentifier(Class<?> annotationClass, String propertyName) {
+        AnnotationPropertyIdentifier of(Class<?> annotationClass, String propertyName) {
+            return new AnnotationPropertyIdentifier(annotationClass, propertyName);
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            if (obj instanceof AnnotationPropertyIdentifier(Class<?> aClass, String name)) {
+                return this.annotationClass.equals(aClass) && this.propertyName.equals(name);
+            }
+            return false;
         }
     }
 }

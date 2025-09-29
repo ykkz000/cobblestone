@@ -22,8 +22,6 @@ import ykkz000.cobblestone.api.core.ModBoot;
 
 import java.lang.annotation.*;
 
-//Todo: Deprecated
-
 /**
  * Annotation for classes that should be automatically loaded.
  * <p>You may use this annotation on those classes that you want to automatically execute the static initializing code.</p>
